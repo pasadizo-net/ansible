@@ -104,3 +104,7 @@ argument_specs:
       pasadizo_watchdog_cooldown:
         type: int
         description: Seconds after a start during which the watchdog does not restart again.
+      pasadizo_watchdog_restart_on:
+        type: str
+        choices: [all, any]
+        description: Restart when every proxy fails (all) or when any one proxy fails every retry (any).

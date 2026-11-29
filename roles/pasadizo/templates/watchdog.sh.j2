@@ -1,10 +1,12 @@
 #!/bin/bash
 # {{ ansible_managed }}
 # End-to-end health check for {{ pasadizo_service_name }}: fetch a URL through
-# each proxy and restart the service when a proxy cannot carry traffic. A TCP
-# connect is not enough: a proxy can accept connections while every tunnel
+# each proxy and restart the service when the proxies cannot carry traffic. A
+# TCP connect is not enough: a proxy can accept connections while every tunnel
 # behind it is dead. Retries before restarting, and does not restart again
 # within the cooldown, so a dead exit does not become a restart loop.
+# RESTART_ON=all restarts only when every proxy fails: one dead upstream is
+# logged, because a restart cannot revive it and would drop the healthy ones.
 set -u
 
 SERVICE={{ pasadizo_service_name | quote }}
@@ -14,6 +16,8 @@ RETRIES={{ pasadizo_watchdog_retries | int }}
 RETRY_INTERVAL={{ pasadizo_watchdog_retry_interval | int }}
 TIMEOUT={{ pasadizo_watchdog_timeout | int }}
 COOLDOWN={{ pasadizo_watchdog_cooldown | int }}
+RESTART_ON={{ pasadizo_watchdog_restart_on | quote }}
+NPROXIES={{ pasadizo_watchdog_proxies | length }}
 
 # Succeeds when any URL answers 2xx or 3xx through the proxy.
 probe() {
@@ -37,6 +41,11 @@ for attempt in $(seq 1 "$RETRIES"); do
   fi
 
   echo "Attempt $attempt/$RETRIES: ${FAILED[*]} cannot reach ${URLS[*]}"
+
+  if [ "$RESTART_ON" = all ] && [ "$NFAILED" -lt "$NPROXIES" ]; then
+    echo "Other proxies work, so the service is not stuck; not restarting"
+    exit 1
+  fi
 
   if [ "$attempt" -lt "$RETRIES" ]; then
     sleep "$RETRY_INTERVAL"
