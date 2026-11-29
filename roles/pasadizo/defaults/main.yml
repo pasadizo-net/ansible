@@ -57,9 +57,14 @@ pasadizo_tcp_default_qdisc: fq
 pasadizo_sysctl_extra: {}
 
 # Watchdog: every pasadizo_watchdog_interval, fetch the URLs through each proxy
-# and restart the service when a proxy fails every retry, at most once per
+# and restart the service when the proxies fail every retry, at most once per
 # cooldown (seconds). It catches a process that accepts connections but cannot
 # carry them, which a TCP check or a systemd restart policy does not.
+# pasadizo_watchdog_restart_on: `all` restarts only when every proxy fails in a
+# round (the process is stuck); a round where only some fail is logged and
+# ends the run. `any` restarts when any one proxy fails every retry, which
+# also drops the healthy proxies' connections for an upstream a restart
+# cannot fix.
 pasadizo_watchdog_enabled: false
 pasadizo_watchdog_proxies: []
 #   - http://127.0.0.1:8080
@@ -71,3 +76,4 @@ pasadizo_watchdog_retries: 5
 pasadizo_watchdog_retry_interval: 20
 pasadizo_watchdog_timeout: 10
 pasadizo_watchdog_cooldown: 600
+pasadizo_watchdog_restart_on: all

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- `pasadizo_watchdog_restart_on` (default `all`): the watchdog restarts the service only when every proxy in `pasadizo_watchdog_proxies` fails a round. When only some fail, it logs them and exits non-zero without a restart, since a restart cannot revive a dead upstream and would drop the connections of the healthy proxies. Set it to `any` for the old behaviour.
+
 ## 0.3.0
 
 - `pasadizo_libcronet` (on by default): install `libcronet.so` from the release archive beside the binary, for the NaiveProxy outbound. The Linux archives carry it since `1.15.0-alpha.14-pasadizo.7`; turn it off for an older release.
