@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- A `--check` run works on a controller that has not downloaded the release yet: the download on the controller (`pasadizo_download_on_controller`) now runs in check mode too, so the extract tasks find the archive. It touches only the controller.
+
 ## 0.4.0
 
 - `pasadizo_watchdog_restart_on` (default `all`): the watchdog restarts the service only when every proxy in `pasadizo_watchdog_proxies` fails a round. When only some fail, it logs them and exits non-zero without a restart, since a restart cannot revive a dead upstream and would drop the connections of the healthy proxies. Set it to `any` for the old behaviour.
