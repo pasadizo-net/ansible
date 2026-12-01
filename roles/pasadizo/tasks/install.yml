@@ -30,10 +30,14 @@
     group: root
     mode: "0755"
 
+# The controller's download runs in check mode too: it changes nothing on the
+# host, and without it the extract tasks below find no archive and fail a
+# --check run on a controller that has not downloaded this release before.
 - name: Download the archive on the controller
   when: pasadizo_download_on_controller
   delegate_to: localhost
   become: false
+  check_mode: false
   block:
     - name: Create the download directory on the controller
       ansible.builtin.file:
