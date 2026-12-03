@@ -18,4 +18,4 @@
     mode: "0640"
     validate: "{{ pasadizo_binary }} check -c %s"
   diff: "{{ pasadizo_config_diff }}"
-  notify: Restart pasadizo
+  notify: Reload pasadizo

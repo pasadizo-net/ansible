@@ -39,6 +39,16 @@ pasadizo_service_enabled: true
 pasadizo_service_state: started
 # Restart the service when the binary, the configuration or the unit changes.
 pasadizo_restart_on_change: true
+# When only the configuration changed, reload the service (SIGHUP) instead of
+# restarting it. Since 1.15.0-alpha.16-pasadizo.17 a change of `outbounds` only
+# is then applied in place and keeps open connections; any other change makes
+# the process start again inside, as a restart does. A change of the binary or
+# the unit always restarts.
+pasadizo_reload_on_config_change: true
+# How long an outbound that a reload replaced or removed keeps its open
+# connections before they are closed, e.g. "10m". Empty keeps the binary's
+# default (5 minutes). Needs 1.15.0-alpha.16-pasadizo.17 or later.
+pasadizo_reload_drain_timeout: ""
 # Linux capabilities the service keeps, e.g. CAP_NET_BIND_SERVICE for ports
 # below 1024, CAP_NET_ADMIN and CAP_NET_RAW for tun or auto_redirect.
 pasadizo_capabilities: []
