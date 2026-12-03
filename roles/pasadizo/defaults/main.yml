@@ -1,6 +1,6 @@
 ---
 # Release to install, without the leading "v".
-pasadizo_version: "1.15.0-alpha.14-pasadizo.7"
+pasadizo_version: "1.15.0-alpha.16-pasadizo.17"
 pasadizo_release_base_url: "https://github.com/pasadizo-net/pasadizo/releases/download"
 
 # The archive is downloaded on the controller and copied to the host, so a host
