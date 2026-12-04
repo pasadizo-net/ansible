@@ -53,6 +53,14 @@ argument_specs:
       pasadizo_restart_on_change:
         type: bool
         description: Restart the service when the binary, the configuration or the unit changes.
+      pasadizo_reload_on_config_change:
+        type: bool
+        description: >-
+          Reload (SIGHUP) instead of restart when only the configuration changed; a change of
+          outbounds only then keeps open connections (1.15.0-alpha.16-pasadizo.17 or later).
+      pasadizo_reload_drain_timeout:
+        type: str
+        description: How long a replaced or removed outbound keeps its connections after a reload, e.g. "10m"; empty keeps the binary's default of 5 minutes.
       pasadizo_libcronet:
         type: bool
         description: Install libcronet.so beside the binary, for the NaiveProxy outbound.

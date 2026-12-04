@@ -11,6 +11,7 @@
     pasadizo_watchdog_proxies: ["http://127.0.0.1:18080"]
     pasadizo_watchdog_retries: 1
     pasadizo_tcp_tuning: true
+    pasadizo_reload_drain_timeout: 2m
     pasadizo_config:
       log:
         level: warn

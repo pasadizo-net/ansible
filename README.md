@@ -32,7 +32,7 @@ ansible-galaxy collection install -r requirements.yml
   roles:
     - role: pasadizo.pasadizo.pasadizo
       vars:
-        pasadizo_version: "1.15.0-alpha.14-pasadizo.7"
+        pasadizo_version: "1.15.0-alpha.16-pasadizo.18"
         pasadizo_watchdog_enabled: true
         pasadizo_watchdog_proxies: ["http://127.0.0.1:2080"]
         pasadizo_config:
@@ -58,9 +58,11 @@ All variables are in [`roles/pasadizo/defaults/main.yml`](roles/pasadizo/default
 | `pasadizo_config_diff` | `true` | Turn it off when the configuration holds secrets that must not appear in `--diff` output. |
 | `pasadizo_watchdog_enabled` | `false` | End-to-end health check through `pasadizo_watchdog_proxies`. |
 | `pasadizo_watchdog_restart_on` | `all` | `all` restarts only when every probed proxy fails, so one dead upstream does not drop the others; `any` restarts when any one fails every retry. |
+| `pasadizo_reload_on_config_change` | `true` | When only the configuration changed, reload the service instead of restarting it. From `1.15.0-alpha.16-pasadizo.17` on, a change of `outbounds` only then keeps open connections; a change of the binary or the unit still restarts. |
+| `pasadizo_reload_drain_timeout` | `""` | How long a replaced or removed outbound keeps its connections after a reload, for example `10m`. Empty keeps the binary's 5 minutes. |
 | `pasadizo_tcp_tuning` | `false` | BBR, fq and no slow start after idle for the whole host, persisted across reboots. |
 
-Tags: `pasadizo-install`, `pasadizo-config`, `pasadizo-watchdog`, `pasadizo-tuning`. A run with `-t pasadizo-config` writes and checks the configuration and restarts the service when it changed.
+Tags: `pasadizo-install`, `pasadizo-config`, `pasadizo-watchdog`, `pasadizo-tuning`. A run with `-t pasadizo-config` writes and checks the configuration and reloads the service when it changed.
 
 ## Testing
 
