@@ -32,7 +32,7 @@ ansible-galaxy collection install -r requirements.yml
   roles:
     - role: pasadizo.pasadizo.pasadizo
       vars:
-        pasadizo_version: "1.15.0-alpha.16-pasadizo.17"
+        pasadizo_version: "1.15.0-alpha.16-pasadizo.18"
         pasadizo_watchdog_enabled: true
         pasadizo_watchdog_proxies: ["http://127.0.0.1:2080"]
         pasadizo_config:

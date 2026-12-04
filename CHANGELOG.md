@@ -4,7 +4,7 @@
 
 - `pasadizo_reload_on_config_change` (default `true`): when only the configuration changed, the role reloads the service (SIGHUP) instead of restarting it. From Pasadizo `1.15.0-alpha.16-pasadizo.17` on, a change of `outbounds` only is applied in place and keeps open connections; any other change makes the process start again inside, as a restart did. A change of the binary or the unit still restarts, and then no reload runs.
 - `pasadizo_reload_drain_timeout`: how long a replaced or removed outbound keeps its connections after a reload (`--reload-drain-timeout`). Empty keeps the binary's default of 5 minutes.
-- The default `pasadizo_version` is `1.15.0-alpha.16-pasadizo.17`.
+- The default `pasadizo_version` is `1.15.0-alpha.16-pasadizo.18`.
 
 ## 0.4.1
 
