@@ -18,6 +18,13 @@
         group: root
         mode: "0755"
 
+    # as for the service: in check mode a timer that is not installed yet is
+    # left to the real run
+    - name: Look for the watchdog timer
+      ansible.builtin.stat:
+        path: "/etc/systemd/system/{{ pasadizo_service_name }}-watchdog.timer"
+      register: _pasadizo_watchdog_unit
+
     - name: Install the watchdog units
       ansible.builtin.template:
         src: "watchdog.{{ item }}.j2"
@@ -30,6 +37,7 @@
     # The timer follows the service: a stopped service must not be restarted by
     # its watchdog during a staged cutover.
     - name: Set the watchdog timer state
+      when: not ansible_check_mode or _pasadizo_watchdog_unit.stat.exists
       ansible.builtin.systemd_service:
         name: "{{ pasadizo_service_name }}-watchdog.timer"
         daemon_reload: true
