@@ -3,7 +3,7 @@
 ## 0.5.1
 
 - A `--check` run checks the configuration with `pasadizo check`. The copy module skips `validate` in check mode, so a configuration the binary would reject passed `--check` and failed only the real run. It is written to a temporary file on the host, checked and deleted (the only write of a check run), with the binary of `pasadizo_version` when that version is installed, else the installed binary, and not at all on a host without Pasadizo.
-- A `--check` run for a `pasadizo_version` that is not installed yet skips the extract tasks, instead of failing with `dest '…/pasadizo-<version>' must be an existing dir`: check mode reports the version directory as created without creating it.
+- A `--check` run for a `pasadizo_version` that is not installed yet skips the extract tasks, instead of failing with `dest '…/pasadizo-<version>' must be an existing dir`: check mode reports the version directory as created without creating it. With `pasadizo_download_on_controller: false` it skips the download on the host too, which failed for the same reason on its download directory.
 
 ## 0.5.0
 

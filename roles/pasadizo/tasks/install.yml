@@ -62,7 +62,10 @@
         mode: "0644"
 
 - name: Download the archive on the host
-  when: not pasadizo_download_on_controller
+  when:
+    - not pasadizo_download_on_controller
+    # in check mode the download directory is not created, see above
+    - not ansible_check_mode or _pasadizo_version_binary.stat.exists
   block:
     - name: Create the download directory on the host
       ansible.builtin.file:
