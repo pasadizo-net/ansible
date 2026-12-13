@@ -36,8 +36,14 @@ jobs:
         run: |
           ansible-galaxy collection build --output-path /tmp/build
           ansible-galaxy collection install /tmp/build/*.tar.gz
+      - name: Check run before Pasadizo is installed
+        run: ansible-playbook -i localhost, -c local --check tests/playbook.yml
       - name: First run
         run: ansible-playbook -i localhost, -c local tests/playbook.yml
+      - name: Check run after the install checks the configuration
+        run: |
+          ansible-playbook -i localhost, -c local --check tests/playbook.yml | tee /tmp/check.log
+          grep -A1 'Run pasadizo check' /tmp/check.log | grep -q '^ok:'
       - name: Second run changes nothing
         run: |
           ansible-playbook -i localhost, -c local tests/playbook.yml | tee /tmp/second.log

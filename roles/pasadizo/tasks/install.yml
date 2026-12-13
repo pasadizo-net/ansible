@@ -8,6 +8,14 @@
     _pasadizo_arch: >-
       {{ {'x86_64': 'amd64', 'amd64': 'amd64', 'aarch64': 'arm64', 'arm64': 'arm64', 'armv7l': 'armv7'}[ansible_facts['architecture']] }}
 
+# A --check run reports the version directory as created without creating it,
+# so the extract tasks below are skipped then for a version that is not
+# installed yet, instead of failing on the missing directory.
+- name: Look for this version
+  ansible.builtin.stat:
+    path: "{{ _pasadizo_version_dir }}/pasadizo"
+  register: _pasadizo_version_binary
+
 - name: Create the group
   ansible.builtin.group:
     name: "{{ pasadizo_group }}"
@@ -70,6 +78,7 @@
         mode: "0644"
 
 - name: Extract the binary
+  when: not ansible_check_mode or _pasadizo_version_binary.stat.exists
   ansible.builtin.unarchive:
     src: "{{ pasadizo_download_dir }}/{{ _pasadizo_archive }}"
     dest: "{{ _pasadizo_version_dir }}"
@@ -81,7 +90,9 @@
 
 # The NaiveProxy outbound loads libcronet.so from the directory of the binary.
 - name: Extract libcronet.so
-  when: pasadizo_libcronet
+  when:
+    - pasadizo_libcronet
+    - not ansible_check_mode or _pasadizo_version_binary.stat.exists
   ansible.builtin.unarchive:
     src: "{{ pasadizo_download_dir }}/{{ _pasadizo_archive }}"
     dest: "{{ _pasadizo_version_dir }}"
