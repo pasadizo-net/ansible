@@ -8,7 +8,9 @@
     mode: "0750"
 
 # `pasadizo check` runs against the new file before it replaces the old one, so
-# a configuration the binary rejects never reaches the service.
+# a configuration the binary rejects never reaches the service. The copy
+# module does not run `validate` in check mode, so the block after it checks
+# the configuration in a --check run.
 - name: Write the configuration
   ansible.builtin.copy:
     content: "{{ pasadizo_config | to_nice_json(indent=2) }}\n"
@@ -19,3 +21,56 @@
     validate: "{{ pasadizo_binary }} check -c %s"
   diff: "{{ pasadizo_config_diff }}"
   notify: Reload pasadizo
+
+# In a --check run, the configuration goes to a temporary file, which is
+# checked and deleted: a configuration that the binary would reject fails the
+# --check run as it would fail the real one. It is checked with the binary of
+# pasadizo_version when that version is installed, else with the installed
+# binary, and not at all on a host without Pasadizo. The temporary file is the
+# only thing the check run writes on the host.
+- name: Check the configuration in check mode
+  when: ansible_check_mode
+  block:
+    - name: Find the binary to check the configuration with
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - "{{ pasadizo_install_dir }}/pasadizo-{{ pasadizo_version }}/pasadizo"
+        - "{{ pasadizo_binary }}"
+      register: _pasadizo_check_binaries
+
+    - name: Check the configuration with the binary
+      vars:
+        _pasadizo_check_binary: >-
+          {{ (_pasadizo_check_binaries.results | selectattr('stat.exists') | map(attribute='item') | list + [''])[0] }}
+      when: _pasadizo_check_binary | length > 0
+      block:
+        - name: Create a temporary file for the configuration
+          ansible.builtin.tempfile:
+            suffix: .json
+          check_mode: false
+          changed_when: false
+          register: _pasadizo_check_file
+
+        - name: Write the configuration to the temporary file
+          ansible.builtin.copy:
+            content: "{{ pasadizo_config | to_nice_json(indent=2) }}\n"
+            dest: "{{ _pasadizo_check_file.path }}"
+            mode: "0600"
+          check_mode: false
+          changed_when: false
+          diff: false
+
+        - name: Run pasadizo check
+          ansible.builtin.command:
+            argv: ["{{ _pasadizo_check_binary }}", check, -c, "{{ _pasadizo_check_file.path }}"]
+          check_mode: false
+          changed_when: false
+      always:
+        - name: Delete the temporary file
+          ansible.builtin.file:
+            path: "{{ _pasadizo_check_file.path }}"
+            state: absent
+          check_mode: false
+          changed_when: false
+          when: _pasadizo_check_file.path is defined

@@ -30,6 +30,8 @@
 
 - name: Check Pasadizo
   hosts: all
+  # these plays test what a real run did; a --check run (CI) applies nothing
+  tags: [verify]
   become: true
   tasks:
     - name: Fetch a page through the proxy
@@ -72,6 +74,8 @@
 
 - name: Reject an invalid configuration
   hosts: all
+  # these plays test what a real run did; a --check run (CI) applies nothing
+  tags: [verify]
   become: true
   tasks:
     - name: Apply a configuration that `pasadizo check` refuses

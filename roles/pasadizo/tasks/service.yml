@@ -1,4 +1,11 @@
 ---
+# A --check run does not write the unit, so systemd cannot find a service that
+# is not installed yet; its state is then left to the real run.
+- name: Look for the systemd unit
+  ansible.builtin.stat:
+    path: "/etc/systemd/system/{{ pasadizo_service_name }}.service"
+  register: _pasadizo_unit
+
 - name: Install the systemd unit
   ansible.builtin.template:
     src: pasadizo.service.j2
@@ -9,6 +16,7 @@
   notify: Restart pasadizo
 
 - name: Set the service state
+  when: not ansible_check_mode or _pasadizo_unit.stat.exists
   ansible.builtin.systemd_service:
     name: "{{ pasadizo_service_name }}"
     daemon_reload: true

@@ -10,6 +10,8 @@
   when:
     - pasadizo_restart_on_change
     - pasadizo_service_state != 'stopped'
+    # in check mode a unit that is not installed yet cannot be found
+    - not ansible_check_mode or (_pasadizo_unit.stat.exists | default(true))
   register: _pasadizo_restarted
 
 - name: Reload pasadizo
@@ -19,4 +21,6 @@
   when:
     - pasadizo_restart_on_change
     - pasadizo_service_state != 'stopped'
+    # in check mode a unit that is not installed yet cannot be found
+    - not ansible_check_mode or (_pasadizo_unit.stat.exists | default(true))
     - _pasadizo_restarted is not defined or _pasadizo_restarted is skipped
